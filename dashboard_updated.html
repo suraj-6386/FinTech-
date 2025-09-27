@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Finance Dashboard — Updated</title>
+  <style>
+    :root{--bg:#f6f9ff;--card:#ffffff;--primary:#2463eb;--accent:#06b6d4;--danger:#ef4444;--muted:#6b7280;--radius:12px}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial;background:linear-gradient(180deg,#eef2ff 0%,var(--bg) 100%);color:#0f172a}
+    nav{display:flex;gap:12px;align-items:center;padding:12px 20px;background:linear-gradient(90deg,var(--primary),#3b82f6);color:white;position:sticky;top:0;z-index:50}
+    .brand{display:flex;gap:12px;align-items:center}
+    .brand .logo{width:44px;height:44px;border-radius:10px;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-weight:700}
+    .container{max-width:1200px;margin:28px auto;padding:0 20px}
+    .grid{display:grid;grid-template-columns:320px 1fr;gap:20px}
+    .card{background:var(--card);padding:18px;border-radius:var(--radius);box-shadow:0 10px 30px rgba(2,6,23,0.06)}
+    .sidebar .profile{display:flex;gap:12px;align-items:center;margin-bottom:12px}
+    .avatar{width:56px;height:56px;border-radius:12px;background:linear-gradient(90deg,var(--primary),#58a6ff);display:flex;align-items:center;justify-content:center;color:white;font-weight:700}
+    .menu{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+    .menu button{background:transparent;border:none;text-align:left;padding:10px;border-radius:8px;cursor:pointer;font-weight:600;color:var(--muted)}
+    .menu button.active{background:linear-gradient(90deg,rgba(36,99,235,0.12),rgba(36,99,235,0.06));color:var(--primary)}
+    .main .welcome{display:flex;justify-content:space-between;gap:12px;align-items:center}
+    h2{margin:0;color:var(--primary)}
+    .kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:12px}
+    .kpi{padding:12px;border-radius:10px;background:linear-gradient(180deg,#fff,#fbfdff);text-align:center}
+    .kpi .num{font-size:1.4rem;font-weight:700;color:#0f172a}
+    .tools{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+    .chat{display:flex;flex-direction:column;height:320px}
+    .messages{flex:1;overflow:auto;padding:8px;display:flex;flex-direction:column;gap:8px}
+    .msg{max-width:78%;padding:10px;border-radius:10px;background:#f3f6ff}
+    .msg.user{align-self:flex-end;background:linear-gradient(90deg,var(--primary),#3b82f6);color:white}
+    .input{display:flex;gap:8px;margin-top:8px}
+    input[type=text], input[type=number]{padding:10px;border-radius:8px;border:1px solid #e6eef8;width:100%}
+    button.primary{padding:10px 14px;border-radius:8px;border:none;background:var(--primary);color:white;cursor:pointer}
+    .file-area{border:2px dashed #e6eef8;padding:16px;border-radius:10px;text-align:center;cursor:pointer}
+    .hidden{display:none}
+    @media (max-width:920px){.grid{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,1fr)}.tools{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="brand"><div class="logo">FD</div><div><strong>Finance Dashboard</strong></div></div>
+    <div style="margin-left:auto;display:flex;gap:8px;align-items:center">
+      <div id="userEmail" style="font-weight:600"></div>
+      <button id="logoutBtn" class="primary" style="background:transparent;border:1px solid rgba(255,255,255,0.18);color:white">Logout</button>
+    </div>
+  </nav>
+
+  <div class="container">
+    <div class="grid">
+      <aside class="sidebar">
+        <div class="card">
+          <div class="profile">
+            <div class="avatar" id="avatarChar">S</div>
+            <div>
+              <div id="displayName" style="font-weight:700"></div>
+              <div style="color:var(--muted);font-size:0.9rem" id="memberSince"></div>
+            </div>
+          </div>
+          <div class="menu" role="navigation">
+            <button class="active" data-tab="home">Home</button>
+            <button data-tab="emi">EMI Calculator</button>
+            <button data-tab="loan">Loan Eligibility</button>
+            <button data-tab="chat">AI Assistant</button>
+            <button data-tab="docs">Document Analysis</button>
+          </div>
+        </div>
+      </aside>
+
+      <main class="main">
+        <section id="home" class="card active">
+          <div class="welcome"><div><h2>Welcome back</h2><div style="color:var(--muted)">Quick overview of your tools</div></div></div>
+          <div class="kpis">
+            <div class="kpi"><div class="num" id="kpi1">₹2.5Cr</div><div class="muted">Loans Processed</div></div>
+            <div class="kpi"><div class="num" id="kpi2">12.5%</div><div class="muted">Avg ROI</div></div>
+            <div class="kpi"><div class="num" id="kpi3">15K+</div><div class="muted">Customers</div></div>
+          </div>
+          <div class="tools">
+            <div class="card"><h4>Quick Actions</h4><p class="small">Jump to calculators or upload documents</p><div style="display:flex;gap:8px;margin-top:8px"><button class="primary" onclick="openTab('emi')">EMI</button><button class="primary" onclick="openTab('loan')">Loan</button><button class="primary" onclick="openTab('docs')">Upload</button></div></div>
+            <div class="card chat"><h4>AI Assistant</h4><div class="messages" id="messages"><div class="msg">Hello! Ask about loans, EMI or savings.</div></div><div class="input"><input id="chatInput" placeholder="Ask financial question..." /><button class="primary" onclick="sendChat()">Send</button></div></div>
+          </div>
+        </section>
+
+        <section id="emi" class="card hidden">
+          <h3>EMI Calculator</h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div><label>Loan amount (₹)</label><input type="number" id="loanAmount"/></div>
+            <div><label>Annual interest rate (%)</label><input type="number" id="interestRate"/></div>
+            <div><label>Tenure (years)</label><input type="number" id="tenure"/></div>
+            <div style="align-self:end"><button class="primary" onclick="calcEMI()">Calculate</button></div>
+          </div>
+          <div id="emiResult" style="margin-top:12px"></div>
+        </section>
+
+        <section id="loan" class="card hidden">
+          <h3>Loan Eligibility</h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <div><label>Monthly salary (₹)</label><input type="number" id="salary"/></div>
+            <div><label>Monthly expenses (₹)</label><input type="number" id="expenses"/></div>
+            <div><label>Existing EMIs (₹)</label><input type="number" id="existingEmi"/></div>
+            <div style="align-self:end"><button class="primary" onclick="checkEligibility()">Check</button></div>
+          </div>
+          <div id="loanResult" style="margin-top:12px"></div>
+        </section>
+
+        <section id="chat" class="card hidden">
+          <h3>AI Assistant (Offline)</h3>
+          <div class="chat" style="height:360px">
+            <div class="messages" id="aiMessages"><div class="msg">I'm your financial assistant. Try "how to reduce EMI" or "best investment for 1 year".</div></div>
+            <div class="input"><input id="aiInput" placeholder="Ask..." /><button class="primary" onclick="aiAsk()">Ask</button></div>
+          </div>
+        </section>
+
+        <section id="docs" class="card hidden">
+          <h3>Document Analysis</h3>
+          <div class="file-area" id="dropArea">Drop PDF / Image here or click to upload</div>
+          <input type="file" id="fileInput" accept=".pdf,.png,.jpg,.jpeg" class="hidden" />
+          <div id="fileResult"></div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+<script>
+  // session handling using localStorage
+  const safeParse = s => { try{ return JSON.parse(s) }catch(e){ return null } };
+  const session = safeParse(localStorage.getItem('fd_session'));
+  if(!session || !session.email){ window.location.href='index_updated.html'; }
+  // populate UI
+  document.getElementById('displayName').textContent = session.name || 'User';
+  document.getElementById('userEmail').textContent = session.email;
+  document.getElementById('avatarChar').textContent = (session.name||'U').charAt(0).toUpperCase();
+  document.getElementById('memberSince').textContent = 'Member since ' + new Date(session.ts).toLocaleDateString();
+
+  // menu handling
+  document.querySelectorAll('.menu button').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      document.querySelectorAll('.menu button').forEach(x=>x.classList.remove('active'));
+      b.classList.add('active');
+      const tab = b.dataset.tab;
+      showSection(tab);
+    });
+  });
+  function showSection(id){
+    document.querySelectorAll('main .card').forEach(s=>s.classList.add('hidden'));
+    const el = document.getElementById(id);
+    if(el) el.classList.remove('hidden');
+    window.scrollTo({top:0,behavior:'smooth'});
+  }
+  function openTab(id){
+    document.querySelectorAll('.menu button').forEach(x=> x.classList.remove('active'));
+    const btn = Array.from(document.querySelectorAll('.menu button')).find(b=>b.dataset.tab===id);
+    if(btn) btn.classList.add('active');
+    showSection(id);
+  }
+
+  // logout
+  document.getElementById('logoutBtn').addEventListener('click', ()=>{
+    localStorage.removeItem('fd_session');
+    window.location.href='index_updated.html';
+  });
+
+  // calculators
+  function calcEMI(){
+    const P = parseFloat(document.getElementById('loanAmount').value||0);
+    const annual = parseFloat(document.getElementById('interestRate').value||0);
+    const N = parseFloat(document.getElementById('tenure').value||0)*12;
+    if(!P || !annual || !N){ document.getElementById('emiResult').textContent='Please enter all fields.'; return; }
+    const R = annual/12/100;
+    const emi = (P * R * Math.pow(1 + R, N)) / (Math.pow(1 + R, N) - 1);
+    document.getElementById('emiResult').innerHTML = `<strong>Monthly EMI: ₹${emi.toFixed(2)}</strong><div class="small" style="color:var(--muted)">Total payment: ₹${(emi*N).toFixed(2)} (Interest: ₹${(emi*N - P).toFixed(2)})</div>`;
+  }
+  function checkEligibility(){
+    const salary = parseFloat(document.getElementById('salary').value||0);
+    const expenses = parseFloat(document.getElementById('expenses').value||0);
+    const existing = parseFloat(document.getElementById('existingEmi').value||0);
+    const avail = salary - expenses - existing;
+    if(!salary){ document.getElementById('loanResult').textContent='Enter salary.'; return; }
+    if(avail>10000){ const max = avail*60; document.getElementById('loanResult').innerHTML=`Eligible for up to ₹${max.toFixed(2)}`; } else { document.getElementById('loanResult').textContent='Not eligible based on provided data.'; }
+  }
+
+  // AI assistant (mock rules)
+  function aiAsk(){
+    const q = document.getElementById('aiInput').value.trim();
+    if(!q) return;
+    const msgs = document.getElementById('aiMessages');
+    const user = document.createElement('div'); user.className='msg user'; user.textContent=q; msgs.appendChild(user);
+    const bot = document.createElement('div'); bot.className='msg'; bot.textContent='Thinking...'; msgs.appendChild(bot);
+    msgs.scrollTop = msgs.scrollHeight;
+    setTimeout(()=>{
+      let resp = 'Sorry, try asking about loans, emi, or investments.';
+      const t = q.toLowerCase();
+      if(t.includes('loan')) resp = 'Compare banks and choose the best rate for your tenure. Consider down payment to reduce EMI.';
+      else if(t.includes('emi')) resp = 'Increase down payment or extend tenure to reduce EMI. But longer tenure increases interest paid.';
+      else if(t.includes('invest')) resp = 'Diversify across FDs, mutual funds and equities depending on risk.';
+      bot.textContent = resp;
+      msgs.scrollTop = msgs.scrollHeight;
+    },900);
+    document.getElementById('aiInput').value='';
+  }
+
+  // file upload
+  const drop = document.getElementById('dropArea');
+  const fileInput = document.getElementById('fileInput');
+  drop.addEventListener('click', ()=> fileInput.click());
+  drop.addEventListener('dragover', e=>{ e.preventDefault(); drop.style.borderColor='#58a6ff'; });
+  drop.addEventListener('dragleave', e=>{ drop.style.borderColor=''; });
+  drop.addEventListener('drop', e=>{ e.preventDefault(); fileInput.files = e.dataTransfer.files; handleFile(fileInput.files[0]); });
+  fileInput.addEventListener('change', ()=> handleFile(fileInput.files[0]));
+
+  function handleFile(file){
+    if(!file){ return; }
+    const allowed = ['application/pdf','image/png','image/jpeg'];
+    if(!allowed.includes(file.type)){ document.getElementById('fileResult').textContent='Unsupported file type.'; return; }
+    document.getElementById('fileResult').innerHTML = `<strong>File:</strong> ${file.name} (${(file.size/1024/1024).toFixed(2)} MB)`;
+    // Mock analysis
+    setTimeout(()=>{
+      document.getElementById('fileResult').innerHTML += `<div style="margin-top:8px">Detected: Financial Statement (pages: 2). Key numbers: Revenue ₹1.2Cr</div>`;
+    },700);
+  }
+
+  // chat input enter support
+  document.getElementById('chatInput').addEventListener('keypress', (e)=>{ if(e.key==='Enter') { sendChat(); } });
+  function sendChat(){
+    const v = document.getElementById('chatInput').value.trim(); if(!v) return;
+    const msgs = document.getElementById('messages'); const u = document.createElement('div'); u.className='msg user'; u.textContent=v; msgs.appendChild(u); msgs.scrollTop = msgs.scrollHeight;
+    document.getElementById('chatInput').value='';
+    setTimeout(()=>{ const r = document.createElement('div'); r.className='msg'; r.textContent = 'Auto-tip: For lower EMI, increase down payment or extend tenure.'; msgs.appendChild(r); msgs.scrollTop = msgs.scrollHeight; },900);
+  }
+</script>
+</body>
+</html>
